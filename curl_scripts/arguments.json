@@ -1,0 +1,12 @@
+{
+  "email": "testuser_17713393118228@example.com",
+  "password": "TestPass123!",
+  "name": "Test User",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5OTQ3ZTMwZmY2ZWMwYjE5ZTQ0Mzc3NyIsImlhdCI6MTc3MTMzOTMxMiwiZXhwIjoxNzcxOTQ0MTEyfQ.dWY-tA6hZJbqCn7fTKGdkqcpDHN-r6X1UOq_myVFEUA",
+  "user_id": "69947e30ff6ec0b19e443777",
+  "category_id": "69947e3dff6ec0b19e443779",
+  "equipment_id": "69947e4aff6ec0b19e44377c",
+  "rental_id": "6994816901a0d09c89db27f9",
+  "maintenance_id": "69948003ff6ec0b19e44379c",
+  "coupon_code": "SUMMER20"
+}

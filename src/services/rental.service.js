@@ -7,6 +7,7 @@ import Payment from '../models/Payment.js';
 import AppError from '../utils/AppError.js';
 import couponService from './coupon.service.js';
 import cacheService from './cache.service.js';
+import { paymentQueue } from '../jobs/queue.js';
 import { DAY_MS } from '../utils/helpers.js';
 
 // Bug 1 SOLUTION: Tiered pricing — weekly rate for full weeks, daily rate for remaining
@@ -144,6 +145,13 @@ async function createRental(userId, data) {
 
     // Bug 5 SOLUTION: Invalidate cache after mutation
     await cacheService.invalidateEquipmentCache();
+
+    // Queue deposit payment job
+    await paymentQueue.add('deposit', {
+      rentalId: rental._id.toString(),
+      amount: rental.deposit_amount,
+      type: 'deposit',
+    });
 
     return rental;
   } catch (error) {
