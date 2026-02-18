@@ -22,11 +22,10 @@ function sanitizeObject(obj) {
   }
 }
 
-function sanitize(req, res, next) {
+export function sanitize(req, res, next) {
   if (req.body) req.body = sanitizeValue(req.body);
   if (req.query) sanitizeObject(req.query);
   if (req.params) sanitizeObject(req.params);
   next();
 }
 
-export default sanitize;

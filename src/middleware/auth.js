@@ -1,10 +1,11 @@
 import jwt from 'jsonwebtoken';
-import config from '../config/env.js';
+import { config } from '../config/env.js';
+import { UnauthorizedError } from '../utils/AppError.js';
 
-function auth(req, res, next) {
+export function auth(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Access denied. No token provided.' });
+    throw new UnauthorizedError('Access denied. No token provided.');
   }
 
   const token = authHeader.split(' ')[1];
@@ -13,8 +14,7 @@ function auth(req, res, next) {
     req.user = { id: decoded.id };
     next();
   } catch (err) {
-    return res.status(401).json({ error: 'Invalid or expired token' });
+    throw new UnauthorizedError('Invalid or expired token');
   }
 }
 
-export default auth;
