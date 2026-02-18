@@ -6,7 +6,18 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "test:task1": "cross-env NODE_ENV=test PORT=8081 MONGO_URI=mongodb://localhost:27017/equiprent_test MOCHA_FILE=output/task1.xml mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha-reporters.json test/task1/*.js --exit",
+    "test:task2": "cross-env NODE_ENV=test PORT=8081 MONGO_URI=mongodb://localhost:27017/equiprent_test MOCHA_FILE=output/task2.xml mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha-reporters.json test/task2/*.js --exit",
+    "test:task3": "cross-env NODE_ENV=test PORT=8081 MONGO_URI=mongodb://localhost:27017/equiprent_test MOCHA_FILE=output/task3.xml mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha-reporters.json test/task3/*.js --exit",
+    "test:task4": "cross-env NODE_ENV=test PORT=8081 MONGO_URI=mongodb://localhost:27017/equiprent_test MOCHA_FILE=output/task4.xml mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha-reporters.json test/task4/*.js --exit",
+    "test:task5": "cross-env NODE_ENV=test PORT=8081 MONGO_URI=mongodb://localhost:27017/equiprent_test MOCHA_FILE=output/task5.xml mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha-reporters.json test/task5/*.js --exit",
+    "test:task6": "cross-env NODE_ENV=test PORT=8081 MONGO_URI=mongodb://localhost:27017/equiprent_test MOCHA_FILE=output/task6.xml mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha-reporters.json test/task6/*.js --exit",
+    "test:task7": "cross-env NODE_ENV=test PORT=8081 MONGO_URI=mongodb://localhost:27017/equiprent_test MOCHA_FILE=output/task7.xml mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha-reporters.json test/task7/*.js --exit",
+    "test:task8": "cross-env NODE_ENV=test PORT=8081 MONGO_URI=mongodb://localhost:27017/equiprent_test MOCHA_FILE=output/task8.xml mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha-reporters.json test/task8/*.js --exit",
+    "test:task9": "cross-env NODE_ENV=test PORT=8081 MONGO_URI=mongodb://localhost:27017/equiprent_test MOCHA_FILE=output/task9.xml mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha-reporters.json test/task9/*.js --exit",
+    "test:task10": "cross-env NODE_ENV=test PORT=8081 MONGO_URI=mongodb://localhost:27017/equiprent_test MOCHA_FILE=output/task10.xml mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha-reporters.json test/task10/*.js --exit",
+    "test": "npm run test:task1 && npm run test:task2 && npm run test:task3 && npm run test:task4 && npm run test:task5 && npm run test:task6 && npm run test:task7 && npm run test:task8 && npm run test:task9 && npm run test:task10"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +39,12 @@
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
+    "chai": "^4.5.0",
+    "chai-http": "^4.4.0",
+    "cross-env": "^7.0.3",
+    "mocha": "^9.2.2",
+    "mocha-junit-reporter": "^2.2.1",
+    "mocha-multi-reporters": "^1.5.1",
     "nodemon": "^3.1.11"
   }
 }
