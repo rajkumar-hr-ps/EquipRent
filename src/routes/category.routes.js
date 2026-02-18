@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import categoryController from '../controllers/category.controller.js';
-import auth from '../middleware/auth.js';
+import { createCategory, listCategories, getCategoryById } from '../controllers/category.controller.js';
+import { auth } from '../middleware/auth.js';
 
-const router = Router();
+export const router = Router();
 
 /**
  * @swagger
@@ -20,7 +20,7 @@ const router = Router();
  *               items:
  *                 $ref: '#/components/schemas/Category'
  */
-router.get('/', categoryController.listCategories);
+router.get('/', listCategories);
 
 /**
  * @swagger
@@ -54,7 +54,7 @@ router.get('/', categoryController.listCategories);
  *       400:
  *         description: Validation error
  */
-router.post('/', auth, categoryController.createCategory);
+router.post('/', auth, createCategory);
 
 /**
  * @swagger
@@ -78,6 +78,5 @@ router.post('/', auth, categoryController.createCategory);
  *       404:
  *         description: Category not found
  */
-router.get('/:id', categoryController.getCategoryById);
+router.get('/:id', getCategoryById);
 
-export default router;

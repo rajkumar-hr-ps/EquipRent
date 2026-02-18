@@ -1,15 +1,15 @@
 import { Router } from 'express';
-import authRoutes from './auth.routes.js';
-import userRoutes from './user.routes.js';
-import categoryRoutes from './category.routes.js';
-import equipmentRoutes from './equipment.routes.js';
-import rentalRoutes from './rental.routes.js';
-import maintenanceRoutes from './maintenance.routes.js';
-import couponRoutes from './coupon.routes.js';
-import paymentController from '../controllers/payment.controller.js';
-import auth from '../middleware/auth.js';
+import { router as authRoutes } from './auth.routes.js';
+import { router as userRoutes } from './user.routes.js';
+import { router as categoryRoutes } from './category.routes.js';
+import { router as equipmentRoutes } from './equipment.routes.js';
+import { router as rentalRoutes } from './rental.routes.js';
+import { router as maintenanceRoutes } from './maintenance.routes.js';
+import { router as couponRoutes } from './coupon.routes.js';
+import { getPaymentsForRental } from '../controllers/payment.controller.js';
+import { auth } from '../middleware/auth.js';
 
-const router = Router();
+export const router = Router();
 
 /**
  * @swagger
@@ -75,6 +75,4 @@ router.use('/v1/coupons', couponRoutes);
  *               items:
  *                 $ref: '#/components/schemas/Payment'
  */
-router.get('/v1/rentals/:id/payments', auth, paymentController.getPaymentsForRental);
-
-export default router;
+router.get('/v1/rentals/:id/payments', auth, getPaymentsForRental);

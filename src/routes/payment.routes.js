@@ -1,10 +1,9 @@
 import { Router } from 'express';
-import paymentController from '../controllers/payment.controller.js';
-import auth from '../middleware/auth.js';
+import { getPaymentsForRental } from '../controllers/payment.controller.js';
+import { auth } from '../middleware/auth.js';
 
-const router = Router();
+export const router = Router();
 
 // Mounted under /api/v1/rentals/:id/payments in the main router
-router.get('/', auth, paymentController.getPaymentsForRental);
+router.get('/', auth, getPaymentsForRental);
 
-export default router;

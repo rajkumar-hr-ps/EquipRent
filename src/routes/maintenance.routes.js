@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import maintenanceController from '../controllers/maintenance.controller.js';
-import auth from '../middleware/auth.js';
+import { completeMaintenance } from '../controllers/maintenance.controller.js';
+import { auth } from '../middleware/auth.js';
 
-const router = Router();
+export const router = Router();
 
 /**
  * @swagger
@@ -31,6 +31,5 @@ const router = Router();
  *       404:
  *         description: Maintenance record not found
  */
-router.patch('/:id/complete', auth, maintenanceController.completeMaintenance);
+router.patch('/:id/complete', auth, completeMaintenance);
 
-export default router;

@@ -3,12 +3,12 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import swaggerUi from 'swagger-ui-express';
-import swaggerSpec from './config/swagger.js';
-import routes from './routes/index.js';
-import errorHandler from './middleware/errorHandler.js';
-import sanitize from './middleware/sanitize.js';
+import { swaggerSpec } from './config/swagger.js';
+import { router as routes } from './routes/index.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { sanitize } from './middleware/sanitize.js';
 
-const app = express();
+export const app = express();
 
 app.use(helmet());
 app.use(cors());
@@ -23,4 +23,3 @@ app.use('/api', routes);
 
 app.use(errorHandler);
 
-export default app;

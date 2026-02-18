@@ -1,7 +1,7 @@
 import { Worker } from 'bullmq';
-import app from './app.js';
-import config from './config/env.js';
-import connectDB from './config/db.js';
+import { app } from './app.js';
+import { config } from './config/env.js';
+import { connectDB } from './config/db.js';
 import { connection } from './jobs/queue.js';
 import { processPayment } from './jobs/payment.processor.js';
 

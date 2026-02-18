@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import authController from '../controllers/auth.controller.js';
-import auth from '../middleware/auth.js';
+import { getProfile } from '../controllers/auth.controller.js';
+import { auth } from '../middleware/auth.js';
 
-const router = Router();
+export const router = Router();
 
 /**
  * @swagger
@@ -22,6 +22,5 @@ const router = Router();
  *       401:
  *         description: Not authenticated
  */
-router.get('/me', auth, authController.getProfile);
+router.get('/me', auth, getProfile);
 
-export default router;

@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import authController from '../controllers/auth.controller.js';
+import { register, login } from '../controllers/auth.controller.js';
 
-const router = Router();
+export const router = Router();
 
 /**
  * @swagger
@@ -43,7 +43,7 @@ const router = Router();
  *       400:
  *         description: Validation error or email already registered
  */
-router.post('/register', authController.register);
+router.post('/register', register);
 
 /**
  * @swagger
@@ -81,6 +81,5 @@ router.post('/register', authController.register);
  *       401:
  *         description: Invalid credentials
  */
-router.post('/login', authController.login);
+router.post('/login', login);
 
-export default router;

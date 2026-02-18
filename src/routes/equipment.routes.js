@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import equipmentController from '../controllers/equipment.controller.js';
-import maintenanceController from '../controllers/maintenance.controller.js';
-import auth from '../middleware/auth.js';
+import { listEquipment, createEquipment, getEquipmentById, checkAvailability } from '../controllers/equipment.controller.js';
+import { scheduleMaintenance, getMaintenanceRecords } from '../controllers/maintenance.controller.js';
+import { auth } from '../middleware/auth.js';
 
-const router = Router();
+export const router = Router();
 
 /**
  * @swagger
@@ -47,7 +47,7 @@ const router = Router();
  *                 total:
  *                   type: integer
  */
-router.get('/', equipmentController.listEquipment);
+router.get('/', listEquipment);
 
 /**
  * @swagger
@@ -104,7 +104,7 @@ router.get('/', equipmentController.listEquipment);
  *       404:
  *         description: Category not found
  */
-router.post('/', auth, equipmentController.createEquipment);
+router.post('/', auth, createEquipment);
 
 /**
  * @swagger
@@ -128,7 +128,7 @@ router.post('/', auth, equipmentController.createEquipment);
  *       404:
  *         description: Equipment not found
  */
-router.get('/:id', equipmentController.getEquipmentById);
+router.get('/:id', getEquipmentById);
 
 /**
  * @swagger
@@ -179,7 +179,7 @@ router.get('/:id', equipmentController.getEquipmentById);
  *       404:
  *         description: Equipment not found
  */
-router.get('/:id/availability', auth, equipmentController.checkAvailability);
+router.get('/:id/availability', auth, checkAvailability);
 
 /**
  * @swagger
@@ -232,7 +232,7 @@ router.get('/:id/availability', auth, equipmentController.checkAvailability);
  *       404:
  *         description: Equipment not found
  */
-router.post('/:id/maintenance', auth, maintenanceController.scheduleMaintenance);
+router.post('/:id/maintenance', auth, scheduleMaintenance);
 
 /**
  * @swagger
@@ -261,6 +261,5 @@ router.post('/:id/maintenance', auth, maintenanceController.scheduleMaintenance)
  *       404:
  *         description: Equipment not found
  */
-router.get('/:id/maintenance', auth, maintenanceController.getMaintenanceRecords);
+router.get('/:id/maintenance', auth, getMaintenanceRecords);
 
-export default router;

@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import couponController from '../controllers/coupon.controller.js';
-import auth from '../middleware/auth.js';
+import { createCoupon, validateCoupon } from '../controllers/coupon.controller.js';
+import { auth } from '../middleware/auth.js';
 
-const router = Router();
+export const router = Router();
 
 /**
  * @swagger
@@ -51,7 +51,7 @@ const router = Router();
  *       400:
  *         description: Coupon code already exists
  */
-router.post('/', auth, couponController.createCoupon);
+router.post('/', auth, createCoupon);
 
 /**
  * @swagger
@@ -83,6 +83,5 @@ router.post('/', auth, couponController.createCoupon);
  *       400:
  *         description: Invalid coupon code
  */
-router.get('/:code/validate', auth, couponController.validateCoupon);
+router.get('/:code/validate', auth, validateCoupon);
 
-export default router;

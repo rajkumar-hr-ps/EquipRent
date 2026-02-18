@@ -1,48 +1,25 @@
-import rentalService from '../services/rental.service.js';
+import * as rentalService from '../services/rental.service.js';
 
-async function createRental(req, res, next) {
-  try {
-    const rental = await rentalService.createRental(req.user.id, req.body);
-    res.status(201).json(rental);
-  } catch (err) {
-    next(err);
-  }
-}
+export const createRental = async (req, res) => {
+  const rental = await rentalService.createRental(req.user.id, req.body);
+  res.status(201).json(rental);
+};
 
-async function getUserRentals(req, res, next) {
-  try {
-    const rentals = await rentalService.getUserRentals(req.user.id);
-    res.status(200).json(rentals);
-  } catch (err) {
-    next(err);
-  }
-}
+export const getUserRentals = async (req, res) => {
+  const rentals = await rentalService.getUserRentals(req.user.id);
+  res.status(200).json(rentals);
+};
 
-// Bug 7 SOLUTION: Uses pre-verified rental from ownership middleware
-async function getRentalById(req, res, next) {
-  try {
-    res.status(200).json(req.rental);
-  } catch (err) {
-    next(err);
-  }
-}
+export const getRentalById = async (req, res) => {
+  res.status(200).json(req.rental);
+};
 
-async function returnRental(req, res, next) {
-  try {
-    const rental = await rentalService.returnRental(req.rental._id, req.body);
-    res.status(200).json(rental);
-  } catch (err) {
-    next(err);
-  }
-}
+export const returnRental = async (req, res) => {
+  const rental = await rentalService.returnRental(req.rental._id, req.body);
+  res.status(200).json(rental);
+};
 
-async function cancelRental(req, res, next) {
-  try {
-    const rental = await rentalService.cancelRental(req.rental._id);
-    res.status(200).json(rental);
-  } catch (err) {
-    next(err);
-  }
-}
-
-export default { createRental, getUserRentals, getRentalById, returnRental, cancelRental };
+export const cancelRental = async (req, res) => {
+  const rental = await rentalService.cancelRental(req.rental._id);
+  res.status(200).json(rental);
+};

@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import rentalController from '../controllers/rental.controller.js';
-import auth from '../middleware/auth.js';
-import requireRentalOwnership from '../middleware/ownership.js';
+import { createRental, getUserRentals, getRentalById, returnRental, cancelRental } from '../controllers/rental.controller.js';
+import { auth } from '../middleware/auth.js';
+import { requireRentalOwnership } from '../middleware/ownership.js';
 
-const router = Router();
+export const router = Router();
 
 /**
  * @swagger
@@ -51,7 +51,7 @@ const router = Router();
  *       409:
  *         description: Equipment not available or booking conflict
  */
-router.post('/', auth, rentalController.createRental);
+router.post('/', auth, createRental);
 
 /**
  * @swagger
@@ -71,7 +71,7 @@ router.post('/', auth, rentalController.createRental);
  *               items:
  *                 $ref: '#/components/schemas/Rental'
  */
-router.get('/', auth, rentalController.getUserRentals);
+router.get('/', auth, getUserRentals);
 
 /**
  * @swagger
@@ -97,7 +97,7 @@ router.get('/', auth, rentalController.getUserRentals);
  *       404:
  *         description: Rental not found or not owned by user
  */
-router.get('/:id', auth, requireRentalOwnership, rentalController.getRentalById);
+router.get('/:id', auth, requireRentalOwnership, getRentalById);
 
 /**
  * @swagger
@@ -136,7 +136,7 @@ router.get('/:id', auth, requireRentalOwnership, rentalController.getRentalById)
  *       404:
  *         description: Rental not found or not owned by user
  */
-router.patch('/:id/return', auth, requireRentalOwnership, rentalController.returnRental);
+router.patch('/:id/return', auth, requireRentalOwnership, returnRental);
 
 /**
  * @swagger
@@ -164,6 +164,5 @@ router.patch('/:id/return', auth, requireRentalOwnership, rentalController.retur
  *       404:
  *         description: Rental not found or not owned by user
  */
-router.patch('/:id/cancel', auth, requireRentalOwnership, rentalController.cancelRental);
+router.patch('/:id/cancel', auth, requireRentalOwnership, cancelRental);
 
-export default router;
