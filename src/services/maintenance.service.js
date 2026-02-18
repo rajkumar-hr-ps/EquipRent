@@ -1,24 +1,23 @@
-import Equipment from '../models/Equipment.js';
-import Rental from '../models/Rental.js';
-import MaintenanceRecord from '../models/MaintenanceRecord.js';
-import AppError from '../utils/AppError.js';
+import { Equipment } from '../models/Equipment.js';
+import { Rental, RENTAL_STATUS } from '../models/Rental.js';
+import { MaintenanceRecord, MAINTENANCE_STATUS } from '../models/MaintenanceRecord.js';
+import { BadRequestError, NotFoundError } from '../utils/AppError.js';
 
 // Bug 6 SOLUTION: Full validation — date checks, capacity checks, overlap detection
-async function scheduleMaintenance(equipmentId, data) {
+export async function scheduleMaintenance(equipmentId, data) {
   const equipment = await Equipment.findOneActive({ _id: equipmentId });
-  if (!equipment) throw new AppError('Equipment not found', 404);
+  if (!equipment) throw new NotFoundError('Equipment not found');
 
   const startDate = new Date(data.start_date);
   const endDate = new Date(data.end_date);
 
   if (endDate <= startDate) {
-    throw new AppError('end_date must be after start_date', 400);
+    throw new BadRequestError('end_date must be after start_date');
   }
 
   if (!data.units_affected || data.units_affected < 1 || data.units_affected > equipment.total_quantity) {
-    throw new AppError(
-      `units_affected must be between 1 and ${equipment.total_quantity}`,
-      400
+    throw new BadRequestError(
+      `units_affected must be between 1 and ${equipment.total_quantity}`
     );
   }
 
@@ -27,7 +26,7 @@ async function scheduleMaintenance(equipmentId, data) {
     {
       $match: {
         equipment_id: equipment._id,
-        status: { $in: ['scheduled', 'in_progress'] },
+        status: { $in: [MAINTENANCE_STATUS.SCHEDULED, MAINTENANCE_STATUS.IN_PROGRESS] },
         start_date: { $lt: endDate },
         end_date: { $gt: startDate },
         deleted_at: null,
@@ -40,7 +39,7 @@ async function scheduleMaintenance(equipmentId, data) {
   // Count units rented during this period
   const rentedUnits = await Rental.countActive({
     equipment_id: equipmentId,
-    status: { $in: ['pending', 'active'] },
+    status: { $in: [RENTAL_STATUS.PENDING, RENTAL_STATUS.ACTIVE] },
     delivery_date: { $lt: endDate },
     end_date: { $gt: startDate },
   });
@@ -48,9 +47,8 @@ async function scheduleMaintenance(equipmentId, data) {
   const totalCommitted = unitsInMaintenance + rentedUnits + data.units_affected;
   if (totalCommitted > equipment.total_quantity) {
     const available = equipment.total_quantity - unitsInMaintenance - rentedUnits;
-    throw new AppError(
-      `Only ${Math.max(0, available)} units available for maintenance in this period`,
-      400
+    throw new BadRequestError(
+      `Only ${Math.max(0, available)} units available for maintenance in this period`
     );
   }
 
@@ -62,31 +60,30 @@ async function scheduleMaintenance(equipmentId, data) {
     units_affected: data.units_affected,
     technician: data.technician,
     notes: data.notes,
-    status: 'scheduled',
+    status: MAINTENANCE_STATUS.SCHEDULED,
   });
 
   return record;
 }
 
-async function getMaintenanceRecords(equipmentId) {
+export async function getMaintenanceRecords(equipmentId) {
   const equipment = await Equipment.findOneActive({ _id: equipmentId });
-  if (!equipment) throw new AppError('Equipment not found', 404);
+  if (!equipment) throw new NotFoundError('Equipment not found');
 
   const records = await MaintenanceRecord.findActive({ equipment_id: equipmentId });
   return records;
 }
 
-async function completeMaintenance(maintenanceId) {
+export async function completeMaintenance(maintenanceId) {
   const record = await MaintenanceRecord.findOneActive({ _id: maintenanceId });
-  if (!record) throw new AppError('Maintenance record not found', 404);
+  if (!record) throw new NotFoundError('Maintenance record not found');
 
-  if (record.status === 'completed') {
-    throw new AppError('Maintenance already completed', 400);
+  if (record.status === MAINTENANCE_STATUS.COMPLETED) {
+    throw new BadRequestError('Maintenance already completed');
   }
 
-  record.status = 'completed';
+  record.status = MAINTENANCE_STATUS.COMPLETED;
   await record.save();
   return record;
 }
 
-export default { scheduleMaintenance, getMaintenanceRecords, completeMaintenance };

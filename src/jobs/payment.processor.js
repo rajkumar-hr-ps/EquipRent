@@ -1,19 +1,19 @@
-import Payment from '../models/Payment.js';
-import Rental from '../models/Rental.js';
+import { Payment, PAYMENT_STATUS } from '../models/Payment.js';
+import { Rental } from '../models/Rental.js';
 
 // Simulate external payment processing
-async function processExternalPayment(payment) {
+export async function processExternalPayment(payment) {
   return { success: true };
 }
 
 // Bug 9 SOLUTION: Idempotent payment processing with deterministic keys + atomic upsert
-async function processPayment(job) {
+export async function processPayment(job) {
   const { rentalId, amount, type } = job.data;
   const idempotencyKey = `${rentalId}_${type}`;
 
   // Check for existing completed payment (idempotency guard)
   const existing = await Payment.findOne({ idempotency_key: idempotencyKey });
-  if (existing && existing.status === 'completed') {
+  if (existing && existing.status === PAYMENT_STATUS.COMPLETED) {
     return existing;
   }
 
@@ -25,7 +25,7 @@ async function processPayment(job) {
         rental_id: rentalId,
         amount: amount,
         type: type,
-        status: 'processing',
+        status: PAYMENT_STATUS.PROCESSING,
         idempotency_key: idempotencyKey,
       },
     },
@@ -33,19 +33,19 @@ async function processPayment(job) {
   );
 
   // If another worker already completed this, return early
-  if (payment.status === 'completed') {
+  if (payment.status === PAYMENT_STATUS.COMPLETED) {
     return payment;
   }
 
   // Reset failed status for retry
-  if (payment.status === 'failed') {
-    payment.status = 'processing';
+  if (payment.status === PAYMENT_STATUS.FAILED) {
+    payment.status = PAYMENT_STATUS.PROCESSING;
     await payment.save();
   }
 
   try {
     await processExternalPayment(payment);
-    payment.status = 'completed';
+    payment.status = PAYMENT_STATUS.COMPLETED;
     payment.processed_at = new Date();
     await payment.save();
 
@@ -53,12 +53,10 @@ async function processPayment(job) {
       $set: { payment_status: 'paid' },
     });
   } catch (err) {
-    payment.status = 'failed';
+    payment.status = PAYMENT_STATUS.FAILED;
     await payment.save();
     throw err;
   }
 
   return payment;
 }
-
-export { processPayment, processExternalPayment };

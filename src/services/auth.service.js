@@ -1,12 +1,12 @@
 import jwt from 'jsonwebtoken';
-import User from '../models/User.js';
-import AppError from '../utils/AppError.js';
-import config from '../config/env.js';
+import { User } from '../models/User.js';
+import { BadRequestError, UnauthorizedError, NotFoundError } from '../utils/AppError.js';
+import { config } from '../config/env.js';
 
-async function register({ name, email, password }) {
+export async function register({ name, email, password }) {
   const existingUser = await User.findOne({ email: email.toLowerCase() });
   if (existingUser) {
-    throw new AppError('Email already registered', 400);
+    throw new BadRequestError('Email already registered');
   }
 
   const user = await User.create({ name, email, password });
@@ -15,37 +15,36 @@ async function register({ name, email, password }) {
   return { user, token };
 }
 
-async function login({ email, password }) {
+export async function login({ email, password }) {
   if (!email || !password) {
-    throw new AppError('Email and password are required', 400);
+    throw new BadRequestError('Email and password are required');
   }
 
   const user = await User.findOneActive({ email: email.toLowerCase() });
   if (!user) {
-    throw new AppError('Invalid email or password', 401);
+    throw new UnauthorizedError('Invalid email or password');
   }
 
   const isMatch = await user.comparePassword(password);
   if (!isMatch) {
-    throw new AppError('Invalid email or password', 401);
+    throw new UnauthorizedError('Invalid email or password');
   }
 
   const token = generateToken(user._id);
   return { user, token };
 }
 
-function generateToken(userId) {
+export function generateToken(userId) {
   return jwt.sign({ id: userId }, config.jwtSecret, {
     expiresIn: config.jwtExpiresIn,
   });
 }
 
-async function getProfile(userId) {
+export async function getProfile(userId) {
   const user = await User.findOneActive({ _id: userId });
   if (!user) {
-    throw new AppError('User not found', 404);
+    throw new NotFoundError('User not found');
   }
   return user;
 }
 
-export default { register, login, getProfile };

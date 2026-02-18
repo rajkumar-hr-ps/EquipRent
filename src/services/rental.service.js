@@ -1,17 +1,17 @@
 import mongoose from 'mongoose';
-import Rental from '../models/Rental.js';
-import Equipment from '../models/Equipment.js';
-import MaintenanceRecord from '../models/MaintenanceRecord.js';
-import Coupon from '../models/Coupon.js';
-import Payment from '../models/Payment.js';
-import AppError from '../utils/AppError.js';
-import couponService from './coupon.service.js';
-import cacheService from './cache.service.js';
+import { Rental, RENTAL_STATUS } from '../models/Rental.js';
+import { Equipment } from '../models/Equipment.js';
+import { MaintenanceRecord, MAINTENANCE_STATUS } from '../models/MaintenanceRecord.js';
+import { Coupon } from '../models/Coupon.js';
+import { Payment, PAYMENT_STATUS, PAYMENT_TYPE } from '../models/Payment.js';
+import { AppError, BadRequestError, NotFoundError, ConflictError } from '../utils/AppError.js';
+import * as couponService from './coupon.service.js';
+import * as cacheService from './cache.service.js';
 import { paymentQueue } from '../jobs/queue.js';
 import { DAY_MS } from '../utils/helpers.js';
 
 // Bug 1 SOLUTION: Tiered pricing — weekly rate for full weeks, daily rate for remaining
-function calculateBaseCost(rental) {
+export function calculateBaseCost(rental) {
   const days = Math.ceil(
     (rental.end_date - rental.delivery_date) / DAY_MS
   );
@@ -29,7 +29,7 @@ function calculateBaseCost(rental) {
   return days * rental.daily_rate;
 }
 
-function calculateEstimatedCost(days, dailyRate, weeklyRate) {
+export function calculateEstimatedCost(days, dailyRate, weeklyRate) {
   if (days < 1) return 0;
 
   if (days >= 7) {
@@ -41,7 +41,7 @@ function calculateEstimatedCost(days, dailyRate, weeklyRate) {
   return days * dailyRate;
 }
 
-function calculateLateFee(rental) {
+export function calculateLateFee(rental) {
   if (!rental.actual_return_date) return 0;
 
   const rentalDays = Math.ceil(
@@ -61,26 +61,26 @@ function calculateLateFee(rental) {
 }
 
 // Bug 8 SOLUTION: MongoDB transaction for atomic check-then-create
-async function createRental(userId, data) {
+export async function createRental(userId, data) {
   const session = await mongoose.startSession();
   session.startTransaction();
 
   try {
     const equipment = await Equipment.findOneActive({ _id: data.equipment_id }).session(session);
-    if (!equipment) throw new AppError('Equipment not found', 404);
+    if (!equipment) throw new NotFoundError('Equipment not found');
 
     const startDate = new Date(data.start_date);
     const deliveryDate = new Date(data.delivery_date);
     const endDate = new Date(data.end_date);
 
     if (endDate <= deliveryDate) {
-      throw new AppError('end_date must be after delivery_date', 400);
+      throw new BadRequestError('end_date must be after delivery_date');
     }
 
     // Count within transaction — reads are isolated from concurrent writes
     const rentedUnits = await Rental.countDocuments({
       equipment_id: data.equipment_id,
-      status: { $in: ['pending', 'active'] },
+      status: { $in: [RENTAL_STATUS.PENDING, RENTAL_STATUS.ACTIVE] },
       delivery_date: { $lt: endDate },
       end_date: { $gt: deliveryDate },
       deleted_at: null,
@@ -90,7 +90,7 @@ async function createRental(userId, data) {
       {
         $match: {
           equipment_id: equipment._id,
-          status: { $in: ['scheduled', 'in_progress'] },
+          status: { $in: [MAINTENANCE_STATUS.SCHEDULED, MAINTENANCE_STATUS.IN_PROGRESS] },
           start_date: { $lt: endDate },
           end_date: { $gt: deliveryDate },
           deleted_at: null,
@@ -102,7 +102,7 @@ async function createRental(userId, data) {
 
     const available = equipment.total_quantity - rentedUnits - maintenanceUnits;
     if (available <= 0) {
-      throw new AppError('Equipment is not available for the requested period', 409);
+      throw new ConflictError('Equipment is not available for the requested period');
     }
 
     const rentalDays = Math.ceil((endDate - deliveryDate) / DAY_MS);
@@ -129,7 +129,7 @@ async function createRental(userId, data) {
           start_date: startDate,
           delivery_date: deliveryDate,
           end_date: endDate,
-          status: 'pending',
+          status: RENTAL_STATUS.PENDING,
           daily_rate: equipment.daily_rate,
           weekly_rate: equipment.weekly_rate,
           deposit_amount: estimatedCost * 0.2,
@@ -150,7 +150,7 @@ async function createRental(userId, data) {
     await paymentQueue.add('deposit', {
       rentalId: rental._id.toString(),
       amount: rental.deposit_amount,
-      type: 'deposit',
+      type: PAYMENT_TYPE.DEPOSIT,
     });
 
     return rental;
@@ -158,7 +158,7 @@ async function createRental(userId, data) {
     await session.abortTransaction();
     if (error instanceof AppError) throw error;
     if (error.code === 112) {
-      throw new AppError('Booking conflict — please try again', 409);
+      throw new ConflictError('Booking conflict — please try again');
     }
     throw error;
   } finally {
@@ -166,27 +166,27 @@ async function createRental(userId, data) {
   }
 }
 
-async function getUserRentals(userId) {
+export async function getUserRentals(userId) {
   const rentals = await Rental.findActive({ user_id: userId });
   return rentals;
 }
 
-async function getRentalById(rentalId) {
+export async function getRentalById(rentalId) {
   const rental = await Rental.findOneActive({ _id: rentalId });
-  if (!rental) throw new AppError('Rental not found', 404);
+  if (!rental) throw new NotFoundError('Rental not found');
   return rental;
 }
 
-async function returnRental(rentalId, data) {
+export async function returnRental(rentalId, data) {
   const rental = await Rental.findOneActive({ _id: rentalId });
-  if (!rental) throw new AppError('Rental not found', 404);
+  if (!rental) throw new NotFoundError('Rental not found');
 
-  if (rental.status !== 'active' && rental.status !== 'overdue') {
-    throw new AppError('Only active or overdue rentals can be returned', 400);
+  if (rental.status !== RENTAL_STATUS.ACTIVE && rental.status !== RENTAL_STATUS.OVERDUE) {
+    throw new BadRequestError('Only active or overdue rentals can be returned');
   }
 
   if (!data.actual_return_date) {
-    throw new AppError('actual_return_date is required', 400);
+    throw new BadRequestError('actual_return_date is required');
   }
 
   rental.actual_return_date = new Date(data.actual_return_date);
@@ -196,7 +196,7 @@ async function returnRental(rentalId, data) {
 
   rental.total_cost = baseCost - rental.discount_amount + lateFee;
   rental.late_fee = lateFee;
-  rental.status = 'completed';
+  rental.status = RENTAL_STATUS.COMPLETED;
   await rental.save();
 
   // Bug 5 SOLUTION: Invalidate cache after mutation
@@ -206,12 +206,12 @@ async function returnRental(rentalId, data) {
 }
 
 // Bug 10 SOLUTION: Full side-effect rollback on cancellation
-async function cancelRental(rentalId) {
+export async function cancelRental(rentalId) {
   const rental = await Rental.findOneActive({ _id: rentalId });
-  if (!rental) throw new AppError('Rental not found', 404);
+  if (!rental) throw new NotFoundError('Rental not found');
 
-  if (rental.status !== 'pending') {
-    throw new AppError('Only pending rentals can be cancelled', 400);
+  if (rental.status !== RENTAL_STATUS.PENDING) {
+    throw new BadRequestError('Only pending rentals can be cancelled');
   }
 
   // 1. Rollback coupon usage if a coupon was applied
@@ -224,20 +224,20 @@ async function cancelRental(rentalId) {
   // 2. Cancel any pending/processing payments
   const pendingPayments = await Payment.find({
     rental_id: rentalId,
-    status: { $in: ['pending', 'processing'] },
+    status: { $in: [PAYMENT_STATUS.PENDING, PAYMENT_STATUS.PROCESSING] },
     deleted_at: null,
   });
 
   for (const payment of pendingPayments) {
-    payment.status = 'cancelled';
+    payment.status = PAYMENT_STATUS.CANCELLED;
     await payment.save();
   }
 
   // 3. If deposit was already completed, create refund
   const completedDeposit = await Payment.findOne({
     rental_id: rentalId,
-    type: 'deposit',
-    status: 'completed',
+    type: PAYMENT_TYPE.DEPOSIT,
+    status: PAYMENT_STATUS.COMPLETED,
     deleted_at: null,
   });
 
@@ -245,14 +245,14 @@ async function cancelRental(rentalId) {
     await Payment.create({
       rental_id: rentalId,
       amount: completedDeposit.amount,
-      type: 'refund',
-      status: 'pending',
+      type: PAYMENT_TYPE.REFUND,
+      status: PAYMENT_STATUS.PENDING,
       idempotency_key: `${rentalId}_refund_cancel`,
     });
   }
 
   // 4. Update status only — do NOT set deleted_at
-  rental.status = 'cancelled';
+  rental.status = RENTAL_STATUS.CANCELLED;
   await rental.save();
 
   // 5. Invalidate equipment cache — availability changed
@@ -260,14 +260,3 @@ async function cancelRental(rentalId) {
 
   return rental;
 }
-
-export default {
-  createRental,
-  getUserRentals,
-  getRentalById,
-  returnRental,
-  cancelRental,
-  calculateBaseCost,
-  calculateEstimatedCost,
-  calculateLateFee,
-};

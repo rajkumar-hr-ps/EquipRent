@@ -1,10 +1,10 @@
-import Coupon from '../models/Coupon.js';
-import AppError from '../utils/AppError.js';
+import { Coupon, COUPON_DISCOUNT_TYPE } from '../models/Coupon.js';
+import { BadRequestError } from '../utils/AppError.js';
 
-async function createCoupon(data) {
+export async function createCoupon(data) {
   const existing = await Coupon.findOne({ code: data.code.toUpperCase() });
   if (existing) {
-    throw new AppError('Coupon code already exists', 400);
+    throw new BadRequestError('Coupon code already exists');
   }
 
   const coupon = await Coupon.create({
@@ -15,7 +15,7 @@ async function createCoupon(data) {
 }
 
 // Bug 4 SOLUTION: Full business rule validation + atomic usage tracking
-async function validateAndApplyCoupon(code, rentalDays, estimatedCost) {
+export async function validateAndApplyCoupon(code, rentalDays, estimatedCost) {
   const now = new Date();
   const normalizedCode = code.toUpperCase().trim();
 
@@ -35,26 +35,25 @@ async function validateAndApplyCoupon(code, rentalDays, estimatedCost) {
   if (!coupon) {
     // Determine specific rejection reason for user feedback
     const existing = await Coupon.findOneActive({ code: normalizedCode });
-    if (!existing) throw new AppError('Invalid coupon code', 400);
-    if (existing.valid_from > now) throw new AppError('Coupon is not yet active', 400);
-    if (existing.valid_to < now) throw new AppError('Coupon has expired', 400);
+    if (!existing) throw new BadRequestError('Invalid coupon code');
+    if (existing.valid_from > now) throw new BadRequestError('Coupon is not yet active');
+    if (existing.valid_to < now) throw new BadRequestError('Coupon has expired');
     if (existing.current_uses >= existing.max_uses) {
-      throw new AppError('Coupon usage limit reached', 400);
+      throw new BadRequestError('Coupon usage limit reached');
     }
-    throw new AppError('Coupon is not valid', 400);
+    throw new BadRequestError('Coupon is not valid');
   }
 
   // Check minimum rental days (rollback usage if fails)
   if (rentalDays < coupon.min_rental_days) {
     await Coupon.findByIdAndUpdate(coupon._id, { $inc: { current_uses: -1 } });
-    throw new AppError(
-      `Coupon requires minimum rental of ${coupon.min_rental_days} days`,
-      400
+    throw new BadRequestError(
+      `Coupon requires minimum rental of ${coupon.min_rental_days} days`
     );
   }
 
   let discount = 0;
-  if (coupon.discount_type === 'percentage') {
+  if (coupon.discount_type === COUPON_DISCOUNT_TYPE.PERCENTAGE) {
     discount = Math.round(estimatedCost * (coupon.discount_value / 100) * 100) / 100;
   } else {
     discount = Math.min(coupon.discount_value, estimatedCost);
@@ -63,10 +62,10 @@ async function validateAndApplyCoupon(code, rentalDays, estimatedCost) {
   return { coupon, discount };
 }
 
-async function validateCoupon(code) {
+export async function validateCoupon(code) {
   const coupon = await Coupon.findOneActive({ code: code.toUpperCase() });
   if (!coupon) {
-    throw new AppError('Invalid coupon code', 400);
+    throw new BadRequestError('Invalid coupon code');
   }
 
   const now = new Date();
@@ -81,4 +80,3 @@ async function validateCoupon(code) {
   };
 }
 
-export default { createCoupon, validateAndApplyCoupon, validateCoupon };

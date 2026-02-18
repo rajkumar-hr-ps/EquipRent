@@ -1,38 +1,47 @@
-import Equipment from '../models/Equipment.js';
-import Category from '../models/Category.js';
-import AppError from '../utils/AppError.js';
-import availabilityService from './availability.service.js';
+import { Equipment } from '../models/Equipment.js';
+import { Category } from '../models/Category.js';
+import { NotFoundError } from '../utils/AppError.js';
+import * as availabilityService from './availability.service.js';
+import * as cacheService from './cache.service.js';
 
-async function createEquipment(data) {
+export async function createEquipment(data) {
   const category = await Category.findOneActive({ _id: data.category_id });
   if (!category) {
-    throw new AppError('Category not found', 404);
+    throw new NotFoundError('Category not found');
   }
 
   const equipment = await Equipment.create(data);
+  await cacheService.invalidateEquipmentCache();
   return equipment;
 }
 
-async function listEquipment(filters = {}) {
+export async function listEquipment(filters = {}) {
+  const cached = await cacheService.getCachedEquipment(filters);
+  if (cached) return cached;
+
   const query = {};
   if (filters.category_id) query.category_id = filters.category_id;
+  if (filters.status) query.status = filters.status;
 
   const equipment = await Equipment.findActive(query);
-  return { results: equipment, total: equipment.length };
+  const result = { results: equipment, total: equipment.length };
+
+  await cacheService.cacheEquipment(filters, result);
+  return result;
 }
 
-async function getEquipmentById(equipmentId) {
+export async function getEquipmentById(equipmentId) {
   const equipment = await Equipment.findOneActive({ _id: equipmentId });
   if (!equipment) {
-    throw new AppError('Equipment not found', 404);
+    throw new NotFoundError('Equipment not found');
   }
   return equipment;
 }
 
-async function checkAvailability(equipmentId, startDate, endDate) {
+export async function checkAvailability(equipmentId, startDate, endDate) {
   const equipment = await Equipment.findOneActive({ _id: equipmentId });
   if (!equipment) {
-    throw new AppError('Equipment not found', 404);
+    throw new NotFoundError('Equipment not found');
   }
 
   const availableUnits = await availabilityService.getAvailableUnits(
@@ -48,4 +57,3 @@ async function checkAvailability(equipmentId, startDate, endDate) {
   };
 }
 
-export default { createEquipment, listEquipment, getEquipmentById, checkAvailability };

@@ -1,9 +1,9 @@
-import Equipment from '../models/Equipment.js';
-import Rental from '../models/Rental.js';
-import MaintenanceRecord from '../models/MaintenanceRecord.js';
+import { Equipment } from '../models/Equipment.js';
+import { Rental, RENTAL_STATUS } from '../models/Rental.js';
+import { MaintenanceRecord, MAINTENANCE_STATUS } from '../models/MaintenanceRecord.js';
 
 // Bug 2 SOLUTION: Properly subtracts rented + maintenance units for a date range
-async function getAvailableUnits(equipmentId, startDate = new Date(), endDate = null) {
+export async function getAvailableUnits(equipmentId, startDate = new Date(), endDate = null) {
   const equipment = await Equipment.findOneActive({ _id: equipmentId });
   if (!equipment) return 0;
 
@@ -15,7 +15,7 @@ async function getAvailableUnits(equipmentId, startDate = new Date(), endDate = 
   // Count units tied up in active/pending rentals overlapping the period
   const rentedUnits = await Rental.countActive({
     equipment_id: equipmentId,
-    status: { $in: ['pending', 'active'] },
+    status: { $in: [RENTAL_STATUS.PENDING, RENTAL_STATUS.ACTIVE] },
     delivery_date: { $lt: queryEnd },
     end_date: { $gt: queryStart },
   });
@@ -25,7 +25,7 @@ async function getAvailableUnits(equipmentId, startDate = new Date(), endDate = 
     {
       $match: {
         equipment_id: equipment._id,
-        status: { $in: ['scheduled', 'in_progress'] },
+        status: { $in: [MAINTENANCE_STATUS.SCHEDULED, MAINTENANCE_STATUS.IN_PROGRESS] },
         start_date: { $lt: queryEnd },
         end_date: { $gt: queryStart },
         deleted_at: null,
@@ -38,4 +38,3 @@ async function getAvailableUnits(equipmentId, startDate = new Date(), endDate = 
   return Math.max(0, equipment.total_quantity - rentedUnits - maintenanceUnits);
 }
 
-export default { getAvailableUnits };
