@@ -1,7 +1,7 @@
 import Redis from 'ioredis';
-import config from './env.js';
+import { config } from './env.js';
 
-const redis = new Redis({
+export const redis = new Redis({
   host: config.redisHost,
   port: config.redisPort,
   maxRetriesPerRequest: null,
@@ -15,4 +15,3 @@ redis.on('error', (err) => {
   console.error(`Redis error: ${err.message}`);
 });
 
-export default redis;

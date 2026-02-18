@@ -1,4 +1,9 @@
 import swaggerJsdoc from 'swagger-jsdoc';
+import { EQUIPMENT_CONDITIONS } from '../models/Equipment.js';
+import { RENTAL_STATUSES } from '../models/Rental.js';
+import { MAINTENANCE_STATUSES } from '../models/MaintenanceRecord.js';
+import { COUPON_DISCOUNT_TYPES } from '../models/Coupon.js';
+import { PAYMENT_TYPES, PAYMENT_STATUSES, PAYMENT_METHODS } from '../models/Payment.js';
 
 const options = {
   definition: {
@@ -53,7 +58,7 @@ const options = {
             daily_rate: { type: 'number' },
             weekly_rate: { type: 'number' },
             total_quantity: { type: 'integer' },
-            condition: { type: 'string', enum: ['new', 'good', 'fair'] },
+            condition: { type: 'string', enum: EQUIPMENT_CONDITIONS },
             year: { type: 'integer' },
             manufacturer: { type: 'string' },
             model_number: { type: 'string' },
@@ -72,7 +77,7 @@ const options = {
             delivery_date: { type: 'string', format: 'date-time' },
             end_date: { type: 'string', format: 'date-time' },
             actual_return_date: { type: 'string', format: 'date-time', nullable: true },
-            status: { type: 'string', enum: ['pending', 'active', 'completed', 'overdue', 'cancelled'] },
+            status: { type: 'string', enum: RENTAL_STATUSES },
             daily_rate: { type: 'number' },
             weekly_rate: { type: 'number' },
             total_cost: { type: 'number' },
@@ -93,7 +98,7 @@ const options = {
             start_date: { type: 'string', format: 'date-time' },
             end_date: { type: 'string', format: 'date-time' },
             reason: { type: 'string' },
-            status: { type: 'string', enum: ['scheduled', 'in_progress', 'completed'] },
+            status: { type: 'string', enum: MAINTENANCE_STATUSES },
             units_affected: { type: 'integer' },
             technician: { type: 'string' },
             notes: { type: 'string' },
@@ -106,7 +111,7 @@ const options = {
           properties: {
             _id: { type: 'string' },
             code: { type: 'string' },
-            discount_type: { type: 'string', enum: ['percentage', 'fixed'] },
+            discount_type: { type: 'string', enum: COUPON_DISCOUNT_TYPES },
             discount_value: { type: 'number' },
             max_uses: { type: 'integer' },
             current_uses: { type: 'integer' },
@@ -123,9 +128,9 @@ const options = {
             _id: { type: 'string' },
             rental_id: { type: 'string' },
             amount: { type: 'number' },
-            type: { type: 'string', enum: ['deposit', 'final', 'refund', 'late_fee'] },
-            status: { type: 'string', enum: ['pending', 'processing', 'completed', 'failed', 'cancelled'] },
-            payment_method: { type: 'string', enum: ['credit_card', 'bank_transfer', 'cash'] },
+            type: { type: 'string', enum: PAYMENT_TYPES },
+            status: { type: 'string', enum: PAYMENT_STATUSES },
+            payment_method: { type: 'string', enum: PAYMENT_METHODS },
             idempotency_key: { type: 'string' },
             processed_at: { type: 'string', format: 'date-time', nullable: true },
             created_at: { type: 'string', format: 'date-time' },
@@ -154,6 +159,4 @@ const options = {
   apis: ['./src/routes/*.js'],
 };
 
-const swaggerSpec = swaggerJsdoc(options);
-
-export default swaggerSpec;
+export const swaggerSpec = swaggerJsdoc(options);

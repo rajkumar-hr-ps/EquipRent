@@ -1,5 +1,12 @@
 import mongoose from 'mongoose';
-import softDeletePlugin from '../utils/softDelete.plugin.js';
+import { softDeletePlugin } from '../utils/softDelete.plugin.js';
+
+export const EQUIPMENT_CONDITION = {
+  NEW: 'new',
+  GOOD: 'good',
+  FAIR: 'fair',
+};
+export const EQUIPMENT_CONDITIONS = Object.values(EQUIPMENT_CONDITION);
 
 const equipmentSchema = new mongoose.Schema(
   {
@@ -32,7 +39,7 @@ const equipmentSchema = new mongoose.Schema(
     condition: {
       type: String,
       required: true,
-      enum: ['new', 'good', 'fair'],
+      enum: EQUIPMENT_CONDITIONS,
     },
     year: {
       type: Number,
@@ -59,8 +66,8 @@ const equipmentSchema = new mongoose.Schema(
   }
 );
 
+equipmentSchema.index({ category_id: 1 });
+
 equipmentSchema.plugin(softDeletePlugin);
 
-const Equipment = mongoose.model('Equipment', equipmentSchema);
-
-export default Equipment;
+export const Equipment = mongoose.model('Equipment', equipmentSchema);

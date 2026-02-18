@@ -1,4 +1,4 @@
-const softDeletePlugin = (schema) => {
+export const softDeletePlugin = (schema) => {
   schema.add({ deleted_at: { type: Date, default: null } });
 
   schema.statics.findActive = function (filter = {}) {
@@ -14,4 +14,3 @@ const softDeletePlugin = (schema) => {
   };
 };
 
-export default softDeletePlugin;

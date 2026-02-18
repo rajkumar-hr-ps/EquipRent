@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
-import softDeletePlugin from '../utils/softDelete.plugin.js';
+import { softDeletePlugin } from '../utils/softDelete.plugin.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -45,6 +45,4 @@ userSchema.methods.toJSON = function () {
   return obj;
 };
 
-const User = mongoose.model('User', userSchema);
-
-export default User;
+export const User = mongoose.model('User', userSchema);

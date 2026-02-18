@@ -1,5 +1,14 @@
 import mongoose from 'mongoose';
-import softDeletePlugin from '../utils/softDelete.plugin.js';
+import { softDeletePlugin } from '../utils/softDelete.plugin.js';
+
+export const RENTAL_STATUS = {
+  PENDING: 'pending',
+  ACTIVE: 'active',
+  COMPLETED: 'completed',
+  OVERDUE: 'overdue',
+  CANCELLED: 'cancelled',
+};
+export const RENTAL_STATUSES = Object.values(RENTAL_STATUS);
 
 const rentalSchema = new mongoose.Schema(
   {
@@ -32,8 +41,8 @@ const rentalSchema = new mongoose.Schema(
     status: {
       type: String,
       required: true,
-      enum: ['pending', 'active', 'completed', 'overdue', 'cancelled'],
-      default: 'pending',
+      enum: RENTAL_STATUSES,
+      default: RENTAL_STATUS.PENDING,
     },
     daily_rate: {
       type: Number,
@@ -73,8 +82,10 @@ const rentalSchema = new mongoose.Schema(
   }
 );
 
+rentalSchema.index({ user_id: 1, status: 1 });
+rentalSchema.index({ equipment_id: 1, status: 1 });
+rentalSchema.index({ equipment_id: 1, delivery_date: 1, end_date: 1 });
+
 rentalSchema.plugin(softDeletePlugin);
 
-const Rental = mongoose.model('Rental', rentalSchema);
-
-export default Rental;
+export const Rental = mongoose.model('Rental', rentalSchema);

@@ -1,5 +1,12 @@
 import mongoose from 'mongoose';
-import softDeletePlugin from '../utils/softDelete.plugin.js';
+import { softDeletePlugin } from '../utils/softDelete.plugin.js';
+
+export const MAINTENANCE_STATUS = {
+  SCHEDULED: 'scheduled',
+  IN_PROGRESS: 'in_progress',
+  COMPLETED: 'completed',
+};
+export const MAINTENANCE_STATUSES = Object.values(MAINTENANCE_STATUS);
 
 const maintenanceRecordSchema = new mongoose.Schema(
   {
@@ -24,8 +31,8 @@ const maintenanceRecordSchema = new mongoose.Schema(
     status: {
       type: String,
       required: true,
-      enum: ['scheduled', 'in_progress', 'completed'],
-      default: 'scheduled',
+      enum: MAINTENANCE_STATUSES,
+      default: MAINTENANCE_STATUS.SCHEDULED,
     },
     units_affected: {
       type: Number,
@@ -44,8 +51,9 @@ const maintenanceRecordSchema = new mongoose.Schema(
   }
 );
 
+maintenanceRecordSchema.index({ equipment_id: 1, status: 1 });
+maintenanceRecordSchema.index({ equipment_id: 1, start_date: 1, end_date: 1 });
+
 maintenanceRecordSchema.plugin(softDeletePlugin);
 
-const MaintenanceRecord = mongoose.model('MaintenanceRecord', maintenanceRecordSchema);
-
-export default MaintenanceRecord;
+export const MaintenanceRecord = mongoose.model('MaintenanceRecord', maintenanceRecordSchema);

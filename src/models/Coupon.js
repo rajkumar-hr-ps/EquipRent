@@ -1,5 +1,11 @@
 import mongoose from 'mongoose';
-import softDeletePlugin from '../utils/softDelete.plugin.js';
+import { softDeletePlugin } from '../utils/softDelete.plugin.js';
+
+export const COUPON_DISCOUNT_TYPE = {
+  PERCENTAGE: 'percentage',
+  FIXED: 'fixed',
+};
+export const COUPON_DISCOUNT_TYPES = Object.values(COUPON_DISCOUNT_TYPE);
 
 const couponSchema = new mongoose.Schema(
   {
@@ -13,7 +19,7 @@ const couponSchema = new mongoose.Schema(
     discount_type: {
       type: String,
       required: true,
-      enum: ['percentage', 'fixed'],
+      enum: COUPON_DISCOUNT_TYPES,
     },
     discount_value: {
       type: Number,
@@ -49,6 +55,4 @@ const couponSchema = new mongoose.Schema(
 
 couponSchema.plugin(softDeletePlugin);
 
-const Coupon = mongoose.model('Coupon', couponSchema);
-
-export default Coupon;
+export const Coupon = mongoose.model('Coupon', couponSchema);

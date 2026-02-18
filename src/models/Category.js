@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import softDeletePlugin from '../utils/softDelete.plugin.js';
+import { softDeletePlugin } from '../utils/softDelete.plugin.js';
 
 const categorySchema = new mongoose.Schema(
   {
@@ -22,6 +22,4 @@ const categorySchema = new mongoose.Schema(
 
 categorySchema.plugin(softDeletePlugin);
 
-const Category = mongoose.model('Category', categorySchema);
-
-export default Category;
+export const Category = mongoose.model('Category', categorySchema);
